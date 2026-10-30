@@ -56,6 +56,10 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const savedMomentsRef = useRef<SavedMoment[]>([]);
   const pendingMomentRef = useRef<EmotionalMoment | null>(null);
 
+  // ── Ref siempre actualizado de messages (evita stale closure) ────────
+  const messagesRef = useRef<Message[]>(messages);
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
+
   // ── External hooks ───────────────────────────────────────────────
   const { autoSaveEnabled } = useConsent();
   const autoSaveRef = useRef(autoSaveEnabled);
@@ -202,7 +206,10 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     try {
       let modelResponseText = '';
-      const responseStream = geminiService.sendMessageStream(text);
+      // Pasamos el historial previo al servidor para que Gemini tenga contexto completo.
+      // messagesRef.current tiene los mensajes ANTES de que se agregue el mensaje actual.
+      const history = messagesRef.current.map((m) => ({ role: m.role as 'user' | 'model', text: m.text }));
+      const responseStream = geminiService.sendMessageStream(text, history);
 
       const modelMessageId = (Date.now() + 1).toString();
       setMessages(prev => [...prev, {

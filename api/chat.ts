@@ -10,7 +10,7 @@
  */
 
 import { GoogleGenAI } from '@google/genai';
-import { GEMINI_SYSTEM_INSTRUCTION } from '../services/geminiPrompt';
+import { GEMINI_SYSTEM_INSTRUCTION } from '../services/geminiPrompt.js';
 
 interface HistoryItem {
   role: 'user' | 'model';
